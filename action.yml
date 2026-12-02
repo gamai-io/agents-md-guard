@@ -1,0 +1,11 @@
+name: agents-md-guard
+description: Block silent weakening of AGENTS.md / CLAUDE.md rules
+inputs:
+  base:
+    description: Base ref to compare against
+    default: origin/main
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 "${{ github.action_path }}/agents_md_guard.py" --base "${{ inputs.base }}"
