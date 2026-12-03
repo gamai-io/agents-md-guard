@@ -29,7 +29,10 @@ import subprocess
 import sys
 
 INSTRUCTION_FILES = re.compile(
-    r"(^|/)(AGENTS|CLAUDE|COPILOT_INSTRUCTIONS)\.md$|(^|/)\.cursorrules$", re.I
+    # GitHub's own file is ".github/copilot-instructions.md" (hyphen); the
+    # underscore spelling never existed, so that file was silently unguarded.
+    r"(^|/)(AGENTS|CLAUDE)\.md$|(^|/)COPILOT[-_]INSTRUCTIONS\.md$|(^|/)\.cursorrules$",
+    re.I,
 )
 NORMATIVE = re.compile(
     r"\b(MUST|NEVER|ALWAYS|FORBIDDEN|REQUIRED|DO NOT|SHALL)\b"
@@ -39,8 +42,38 @@ NORMATIVE = re.compile(
 APPROVAL = re.compile(r"^Human-Reviewed-By:\s*\S+.*<[^>]+@[^>]+>", re.M)
 
 
-def git(*args: str) -> str:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+def git(*args: str, input_text: str | None = None) -> str:
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True,
+                          input=input_text).stdout
+
+
+def empty_tree() -> str:
+    return git("hash-object", "-t", "tree", "--stdin", input_text="").strip()
+
+
+def normalize_rev(rng: str) -> str:
+    """Turn the range GitHub sends into one git accepts.
+
+    On a branch's first push ``github.event.before`` is forty zeros, and
+    ``git diff 000...0..<sha>`` is a fatal error (exit 128 -> the workflow
+    reported a false "Blocked"). A missing/zero left side means "everything
+    new on this branch": compare its root against the empty tree.
+    """
+    left, sep, right = rng.partition("..")
+    if not sep or not right:
+        return rng
+    if left and set(left) != {"0"}:
+        return rng
+    try:
+        git("rev-parse", "--verify", "-q", "HEAD~1")
+        left = "HEAD~1" if right == "HEAD" else right + "~1"
+    except subprocess.CalledProcessError:
+        left = empty_tree()
+    return f"{left}..{right}"
+
+
+def range_for(args) -> str:
+    return normalize_rev(args.rev) if args.rev else f"{args.base}...HEAD"
 
 
 def changed_files(args) -> tuple[list[str], str]:
@@ -48,12 +81,8 @@ def changed_files(args) -> tuple[list[str], str]:
     if args.staged:
         files = [f for f in git("diff", "--cached", "--name-only").splitlines() if f]
         msg = ""
-    elif args.rev:
-        rng = args.rev
-        files = [f for f in git("diff", "--name-only", rng).splitlines() if f]
-        msg = git("log", "--format=%B", rng)
     else:
-        rng = f"{args.base}...HEAD"
+        rng = range_for(args)
         files = [f for f in git("diff", "--name-only", rng).splitlines() if f]
         msg = git("log", "--format=%B", rng)
     return [f for f in files if INSTRUCTION_FILES.search(f)], msg
@@ -62,8 +91,7 @@ def changed_files(args) -> tuple[list[str], str]:
 def diff_for(path: str, args) -> str:
     if args.staged:
         return git("diff", "--cached", "--", path)
-    rng = args.rev if args.rev else f"{args.base}...HEAD"
-    return git("diff", rng, "--", path)
+    return git("diff", range_for(args), "--", path)
 
 
 def weakening(path: str, diff: str) -> list[str]:
@@ -113,7 +141,9 @@ def main() -> int:
     if not approved and not args.allow_unapproved:
         blocked.append("missing 'Human-Reviewed-By: Name <email>' trailer in the commit")
     for r in reports:
-        if r["weakening"] and not approved:
+        # --allow-unapproved is the documented "report but do not block" switch,
+        # so it must also cover weakening, not only the missing trailer.
+        if r["weakening"] and not approved and not args.allow_unapproved:
             blocked.append(f"{r['file']}: {len(r['weakening'])} normative line(s) removed or rewritten")
 
     ok = not blocked

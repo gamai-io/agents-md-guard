@@ -42,6 +42,13 @@ Local check before committing:
 python3 agents_md_guard.py --staged
 ```
 
+## Tests
+
+`python3 -m pytest -q tests` builds throw-away git repositories and asserts the
+exit codes: an unrelated commit passes, an unapproved weakening is blocked, an
+approved one passes and prints the rule it removed, `.github/copilot-instructions.md`
+is guarded, and the forty-zeros `event.before` of a first push is not a usage error.
+
 ## What it is not
 
 It does not verify at runtime that the agent obeyed a rule. This is a diff-time gate on the
