@@ -1,5 +1,7 @@
 # agents-md-guard
 
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Blocks silent weakening of `AGENTS.md` / `CLAUDE.md` / `.cursorrules` by an agent.
 
 The problem is measured, not hypothetical: GitHub has roughly 719,000 repositories with
