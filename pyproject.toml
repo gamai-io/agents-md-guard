@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agents-md-guard"
+version = "0.1.0"
+description = "Block silent weakening of AGENTS.md / CLAUDE.md rules, plus an MCP server to lint them."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "GAMA", email = "info@gamai.io" }]
+keywords = ["agents", "AGENTS.md", "CLAUDE.md", "mcp", "guardrails", "code-review", "instruction-files"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Version Control :: Git",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+agents-md-guard = "agents_md_guard:main"
+agents-md-guard-mcp = "agents_md_guard_mcp:main"
+
+[project.urls]
+Homepage = "https://gamai.io"
+Repository = "https://github.com/gamai-io/agents-md-guard"
+Issues = "https://github.com/gamai-io/agents-md-guard/issues"
+Changelog = "https://github.com/gamai-io/agents-md-guard/releases"
+
+[tool.setuptools]
+py-modules = ["agents_md_guard", "agents_md_guard_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

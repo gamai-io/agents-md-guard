@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gamai-io/agents-md-guard",
+  "title": "agents-md-guard",
+  "description": "Block silent weakening of AGENTS.md rules and lint agent instruction files over MCP.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/gamai-io/agents-md-guard",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "agents-md-guard",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "python"
+    }
+  ]
+}

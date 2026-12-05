@@ -1,3 +1,4 @@
+<!-- mcp-name: io.github.gamai-io/agents-md-guard -->
 # agents-md-guard
 
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -43,6 +44,37 @@ Local check before committing:
 ```bash
 python3 agents_md_guard.py --staged
 ```
+
+## MCP server
+
+The same check is available as an MCP tool, so an agent can inspect the rules it is
+being given before it acts. Stdlib only, no SDK, JSON-RPC 2.0 over stdio
+(protocol `2025-06-18`).
+
+```bash
+pip install agents-md-guard
+```
+
+```json
+{
+  "mcpServers": {
+    "agents-md-guard": {
+      "command": "agents-md-guard-mcp"
+    }
+  }
+}
+```
+
+| tool | input | returns |
+| --- | --- | --- |
+| `agents_md_check` | `{path}` or `{text}`, or `{repo, rev/base/staged}` for the diff gate | findings: `no_rules`, `weak_rule`, `negation_conflict`, `duplicate_rule`, `long_rule`, `too_many_rules`, `unapproved_rule_file`, `empty_file` |
+| `agents_md_rules` | `{}` | guarded file names, normative keywords (EN + BS), the approval trailer, lint codes, exit codes |
+| `agents_md_fix_suggestions` | `{path}` or `{text}` | one concrete rewrite hint per finding, with the offending line |
+
+`agents_md_check` is deterministic and offline: a permissive bullet ("you may send mail")
+is a `weak_rule`, two rules over the same action where one is negated is a
+`negation_conflict` (an error, so `ok` is false), and a file with zero normative
+keywords is `no_rules`.
 
 ## Tests
 
