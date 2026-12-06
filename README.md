@@ -90,3 +90,26 @@ rules themselves; runtime proof of an action is a different artefact (see
 [gamai-io/gama-mandate](https://github.com/gamai-io/gama-mandate) for signed receipts).
 
 MIT.
+
+## Examples
+
+**Block a weakened rule before it lands**
+
+```bash
+python3 agents_md_guard.py check AGENTS.md
+# {"ok": false, "findings": [{"rule": "no-delete", "line": 42, "why": "rule removed"}]}
+```
+
+**Run it in CI**
+
+```yaml
+- run: python3 agents_md_guard.py check AGENTS.md --base origin/main
+```
+
+**As an MCP tool**
+
+```json
+{"mcpServers": {"agents-md-guard": {"command": "agents-md-guard-mcp"}}}
+```
+
+The tool reports what changed in the rules file, not whether the change was a good idea.
