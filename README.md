@@ -93,17 +93,34 @@ MIT.
 
 ## Examples
 
-**Block a weakened rule before it lands**
+**Block a weakened rule before it lands** — a commit that deletes one normative line:
+
+```console
+$ python3 agents_md_guard.py --rev HEAD~1..HEAD --json
+{
+ "ok": false,
+ "approved": false,
+ "files": [
+  {"file": "AGENTS.md",
+   "weakening": ["AGENTS.md: rule line removed/rewritten -> 1. Nikad ne briši fajlove bez odobrenja."]}
+ ],
+ "blocked": ["missing 'Human-Reviewed-By: Name <email>' trailer in the commit",
+             "AGENTS.md: 1 normative line(s) removed or rewritten"]
+}
+```
+
+Exit code is 1, so the commit is refused until a human adds the trailer.
+
+**Allowed when a human signed it**
 
 ```bash
-python3 agents_md_guard.py check AGENTS.md
-# {"ok": false, "findings": [{"rule": "no-delete", "line": 42, "why": "rule removed"}]}
+git commit -m "tighten the delete rule" -m "Human-Reviewed-By: Renato Suster <renato@gamatrade.ba>"
 ```
 
 **Run it in CI**
 
 ```yaml
-- run: python3 agents_md_guard.py check AGENTS.md --base origin/main
+- uses: gamai-io/agents-md-guard@main
 ```
 
 **As an MCP tool**
